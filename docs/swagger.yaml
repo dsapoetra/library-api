@@ -1,0 +1,810 @@
+definitions:
+  models.CreateAuthorRequest:
+    properties:
+      bio:
+        type: string
+      birth_date:
+        type: string
+      country:
+        type: string
+      name:
+        type: string
+    required:
+    - birth_date
+    - name
+    type: object
+  models.CreateBookRequest:
+    properties:
+      author_id:
+        type: integer
+      description:
+        type: string
+      genre:
+        type: string
+      isbn:
+        type: string
+      publication_year:
+        type: integer
+      title:
+        type: string
+      total_copies:
+        minimum: 1
+        type: integer
+    required:
+    - author_id
+    - isbn
+    - publication_year
+    - title
+    - total_copies
+    type: object
+  models.CreateBorrowingRequest:
+    properties:
+      book_id:
+        type: integer
+      member_id:
+        type: integer
+    required:
+    - book_id
+    - member_id
+    type: object
+  models.CreateMemberRequest:
+    properties:
+      address:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+    required:
+    - email
+    - first_name
+    - last_name
+    - phone
+    type: object
+  models.UpdateAuthorRequest:
+    properties:
+      bio:
+        type: string
+      birth_date:
+        type: string
+      country:
+        type: string
+      name:
+        type: string
+    type: object
+  models.UpdateBookRequest:
+    properties:
+      author_id:
+        type: integer
+      description:
+        type: string
+      genre:
+        type: string
+      isbn:
+        type: string
+      publication_year:
+        type: integer
+      title:
+        type: string
+      total_copies:
+        type: integer
+    type: object
+  models.UpdateMemberRequest:
+    properties:
+      address:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+      status:
+        type: string
+    type: object
+host: http://a84d4da06939845e49fb727dbd2beb3a-1106889284.us-east-1.elb.amazonaws.com/
+  @BasePath /api/v1
+info:
+  contact:
+    email: support@libraryapi.com
+    name: API Support
+  description: This is a Library Management System API that handles authors, books,
+    members, and borrowing operations.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Library Management API
+  version: "1.0"
+paths:
+  /authors:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all authors
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Authors retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all authors
+      tags:
+      - authors
+    post:
+      consumes:
+      - application/json
+      description: Create a new author with the provided information
+      parameters:
+      - description: Author information
+        in: body
+        name: author
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateAuthorRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Author created successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request body
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new author
+      tags:
+      - authors
+  /authors/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete an author by their ID
+      parameters:
+      - description: Author ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Author deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid author ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete an author
+      tags:
+      - authors
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific author by their ID
+      parameters:
+      - description: Author ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Author retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid author ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Author not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get author by ID
+      tags:
+      - authors
+    put:
+      consumes:
+      - application/json
+      description: Update an existing author's information
+      parameters:
+      - description: Author ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated author information
+        in: body
+        name: author
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateAuthorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Author updated successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update an author
+      tags:
+      - authors
+  /books:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all books with author information
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Books retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all books
+      tags:
+      - books
+    post:
+      consumes:
+      - application/json
+      description: Create a new book with the provided information
+      parameters:
+      - description: Book information
+        in: body
+        name: book
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateBookRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Book created successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request body
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new book
+      tags:
+      - books
+  /books/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a book by its ID
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid book ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a book
+      tags:
+      - books
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific book by its ID with author information
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid book ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Book not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get book by ID
+      tags:
+      - books
+    put:
+      consumes:
+      - application/json
+      description: Update an existing book's information
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated book information
+        in: body
+        name: book
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateBookRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book updated successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a book
+      tags:
+      - books
+  /borrowings:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all book borrowing records with details
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Borrowings retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all borrowings
+      tags:
+      - borrowings
+    post:
+      consumes:
+      - application/json
+      description: Create a new borrowing record for a member borrowing a book
+      parameters:
+      - description: Borrowing information
+        in: body
+        name: borrowing
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateBorrowingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Book borrowed successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request body
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Borrow a book
+      tags:
+      - borrowings
+  /borrowings/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a borrowing record by its ID
+      parameters:
+      - description: Borrowing ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Borrowing deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid borrowing ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a borrowing record
+      tags:
+      - borrowings
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific borrowing record by its ID
+      parameters:
+      - description: Borrowing ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Borrowing retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid borrowing ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Borrowing not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get borrowing by ID
+      tags:
+      - borrowings
+  /borrowings/{id}/return:
+    put:
+      consumes:
+      - application/json
+      description: Mark a borrowed book as returned and calculate any applicable fines
+      parameters:
+      - description: Borrowing ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Book returned successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid borrowing ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Return a borrowed book
+      tags:
+      - borrowings
+  /borrowings/member/{memberID}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all borrowing records for a specific member
+      parameters:
+      - description: Member ID
+        in: path
+        name: memberID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Borrowings retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid member ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get borrowings by member
+      tags:
+      - borrowings
+  /members:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all library members
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Members retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all members
+      tags:
+      - members
+    post:
+      consumes:
+      - application/json
+      description: Create a new library member with the provided information
+      parameters:
+      - description: Member information
+        in: body
+        name: member
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateMemberRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Member created successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request body
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new member
+      tags:
+      - members
+  /members/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a member by their ID
+      parameters:
+      - description: Member ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Member deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid member ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a member
+      tags:
+      - members
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific member by their ID
+      parameters:
+      - description: Member ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Member retrieved successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid member ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Member not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get member by ID
+      tags:
+      - members
+    put:
+      consumes:
+      - application/json
+      description: Update an existing member's information
+      parameters:
+      - description: Member ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated member information
+        in: body
+        name: member
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateMemberRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Member updated successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a member
+      tags:
+      - members
+schemes:
+- http
+- https
+swagger: "2.0"
